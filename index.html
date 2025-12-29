@@ -17,25 +17,44 @@
     .typewrite > .wrap { 
       color: #000;
       font-family: 'Swanky and Moo Moo', cursive;
-      font-size: large;
+      font-size: x-large;
     }
 
     * {
       color:#000; text-decoration: none; 
     }
+
+    /* Added: small floating control and hidden player container */
+    .bg-audio { position: fixed; right: 12px; top: 12px; z-index: 1000; display:flex; gap:8px; align-items:center; }
+    #bg-player { width: 1px; height: 1px; overflow: hidden; position: absolute; left: -9999px; }
+    #audio-toggle { background:#000; color:#fff; border: none; padding:6px 10px; border-radius:4px; cursor:pointer; font-size:14px; opacity:0.85; }
+    #audio-toggle:hover { opacity:1; }
     </style>
 </head>
 <body>
     <h1>
-    <a class="typewrite" data-type='[ "Sarartha",
+    <a class="typewrite" data-type='[ "Sarartha,",
     "You are my whole world",
     "My love for you is limitless",
     "I am madly in love with you",
+    "I am crazy about you",
+    "You are my everything",
+    "You complete me",
+    "I want to spend my life with you",
     "Do you like to be my lifetime partner?",
     "- Methika"
     ]'>
     </a>
     </h1>
+    <br>
+    <h2></h2>
+
+    <!-- Added: hidden player container + accessible toggle button -->
+    <div class="bg-audio" aria-hidden="false">
+      <div id="bg-player"></div>
+      <button id="audio-toggle" aria-pressed="false" title="Play background music">Play Music</button>
+    </div>
+
     <!-- Inline JS -->
     <script>
     var TxtType = function(el, toRotate, period) {
@@ -92,6 +111,62 @@
         var css = document.createElement("style");
         css.type = "text/css";
         document.body.appendChild(css);
+
+        // --- Added: YouTube background audio setup ---
+        var youtubeId = 'dh7LJDHFaqA';
+        var player;
+        var btn = document.getElementById('audio-toggle');
+
+        // Expose handler globally for YouTube API callback
+        window.onYouTubeIframeAPIReady = function() {
+          player = new YT.Player('bg-player', {
+            height: '0',
+            width: '0',
+            videoId: youtubeId,
+            playerVars: {
+              autoplay: 1,
+              controls: 0,
+              loop: 1,
+              playlist: youtubeId,
+              modestbranding: 1,
+              rel: 0
+            },
+            events: {
+              onReady: function(e) {
+                // Start muted so autoplay is allowed, but show "Play" state
+                e.target.mute();
+                e.target.playVideo();
+                updateButtonState(false);
+              }
+            }
+          });
+        };
+
+        // Load the IFrame API
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        // Toggle play/pause and unmute when user interacts
+        btn.addEventListener('click', function() {
+          if (!player) return;
+          var state = player.getPlayerState();
+          if (state === YT.PlayerState.PLAYING) {
+            player.pauseVideo();
+            updateButtonState(false);
+          } else {
+            player.playVideo();
+            player.unMute();
+            updateButtonState(true);
+          }
+        });
+
+        function updateButtonState(playing) {
+          btn.textContent = playing ? 'Pause Music' : 'Play Music';
+          btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        }
+        // --- End added code ---
     };
     </script>
 </body>
